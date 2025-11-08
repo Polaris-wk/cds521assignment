@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .price-up { color: #22c55e !important; }
+        .price-down { color: #ef4444 !important; }
+        .price-neutral { color: #6b7280 !important; }
+        
+        body.china-scheme .price-up { color: #ef4444 !important; }
+        body.china-scheme .price-down { color: #22c55e !important; }
+        body.china-scheme .price-neutral { color: #6b7280 !important; }
+        
+        .watchlist-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .stock-code { font-weight: bold; }
+        .stock-price { color: #333; }
+        .stock-change { font-weight: bold; }
+        
+        .portfolio-metrics {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+        }
+        .metric-item {
+            text-align: center;
+            padding: 10px;
+        }
+        .metric-label { display: block; font-size: 12px; color: #666; }
+        .metric-value { font-size: 18px; font-weight: bold; }
+        .metric-change { font-size: 14px; }
+        
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 4px;
+            background: #007bff;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover { background: #0056b3; }
+        
+        .status { margin: 10px 0; padding: 10px; border-radius: 4px; }
+        .status.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .status.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>Dashboard Functionality Test</h1>
+        
+        <div class="test-section">
+            <h3>Color Scheme Test</h3>
+            <button onclick="toggleColorScheme()">Toggle Color Scheme</button>
+            <p>Current scheme: <span id="current-scheme">US (Green Up)</span></p>
+            <div class="status success" id="color-scheme-status">Color scheme working correctly</div>
+        </div>
+        
+        <div class="test-section">
+            <h3>Watchlist Test</h3>
+            <button onclick="updateWatchlistPrices()">Update Watchlist Prices</button>
+            <div class="status" id="watchlist-status">Click button to test watchlist updates</div>
+            
+            <div class="watchlist-table">
+                <div class="watchlist-item">
+                    <span class="stock-code">AAPL</span>
+                    <span class="stock-price">$175.43</span>
+                    <span class="stock-change price-up">+1.25%</span>
+                </div>
+                <div class="watchlist-item">
+                    <span class="stock-code">TSLA</span>
+                    <span class="stock-price">$248.91</span>
+                    <span class="stock-change price-down">-0.87%</span>
+                </div>
+                <div class="watchlist-item">
+                    <span class="stock-code">NVDA</span>
+                    <span class="stock-price">$456.78</span>
+                    <span class="stock-change price-up">+3.42%</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>Portfolio Test</h3>
+            <button onclick="updatePortfolioValues()">Update Portfolio Values</button>
+            <div class="status" id="portfolio-status">Click button to test portfolio updates</div>
+            
+            <div class="portfolio-metrics">
+                <div class="metric-item">
+                    <span class="metric-label">Total Assets</span>
+                    <span class="metric-value">$1,234,567</span>
+                    <span class="metric-change price-up">+2.3%</span>
+                </div>
+                <div class="metric-item">
+                    <span class="metric-label">Daily P&L</span>
+                    <span class="metric-value price-up">+$28,450</span>
+                    <span class="metric-change price-up">+2.36%</span>
+                </div>
+                <div class="metric-item">
+                    <span class="metric-label">Position Value</span>
+                    <span class="metric-value">$987,654</span>
+                    <span class="metric-change price-up">+1.8%</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>Real-time Updates Test</h3>
+            <button onclick="startRealtimeUpdates()">Start Real-time Updates</button>
+            <button onclick="stopRealtimeUpdates()">Stop Real-time Updates</button>
+            <div class="status" id="realtime-status">Real-time updates stopped</div>
+            <p>Last Update: <span id="last-update">Never</span></p>
+        </div>
+    </div>
+
+    <script>
+        let currentScheme = 'us';
+        let realtimeInterval = null;
+        
+        function getPriceChangeColor(change) {
+            if (change > 0) return 'price-up';
+            if (change < 0) return 'price-down';
+            return 'price-neutral';
+        }
+        
+        function toggleColorScheme() {
+            currentScheme = currentScheme === 'us' ? 'china' : 'us';
+            
+            if (currentScheme === 'china') {
+                document.body.classList.add('china-scheme');
+                document.getElementById('current-scheme').textContent = 'China (Red Up)';
+            } else {
+                document.body.classList.remove('china-scheme');
+                document.getElementById('current-scheme').textContent = 'US (Green Up)';
+            }
+            
+            document.getElementById('color-scheme-status').textContent = 'Color scheme toggled successfully!';
+            document.getElementById('color-scheme-status').className = 'status success';
+        }
+        
+        function updateWatchlistPrices() {
+            const symbols = ['AAPL', 'TSLA', 'NVDA'];
+            const items = document.querySelectorAll('.watchlist-item');
+            
+            items.forEach((item, index) => {
+                const symbol = symbols[index];
+                const priceElement = item.querySelector('.stock-price');
+                const changeElement = item.querySelector('.stock-change');
+                
+                if (priceElement && changeElement) {
+                    // Generate random price changes
+                    const currentPrice = parseFloat(priceElement.textContent.replace('$', ''));
+                    const changePercent = (Math.random() - 0.5) * 4; // -2% to +2%
+                    const newPrice = currentPrice * (1 + changePercent / 100);
+                    
+                    priceElement.textContent = `$${newPrice.toFixed(2)}`;
+                    
+                    const changeSign = changePercent >= 0 ? '+' : '';
+                    changeElement.textContent = `${changeSign}${changePercent.toFixed(2)}%`;
+                    
+                    // Apply color scheme
+                    changeElement.classList.remove('price-up', 'price-down', 'price-neutral');
+                    changeElement.classList.add(getPriceChangeColor(changePercent));
+                }
+            });
+            
+            document.getElementById('watchlist-status').textContent = 'Watchlist prices updated successfully!';
+            document.getElementById('watchlist-status').className = 'status success';
+            updateLastUpdateTime();
+        }
+        
+        function updatePortfolioValues() {
+            const metricItems = document.querySelectorAll('.metric-item');
+            
+            metricItems.forEach(item => {
+                const label = item.querySelector('.metric-label')?.textContent;
+                const valueElement = item.querySelector('.metric-value');
+                const changeElement = item.querySelector('.metric-change');
+                
+                if (label === 'Total Assets' && valueElement) {
+                    const currentValue = parseInt(valueElement.textContent.replace(/[$,]/g, ''));
+                    const newValue = currentValue + Math.floor((Math.random() - 0.5) * 10000);
+                    valueElement.textContent = `$${newValue.toLocaleString()}`;
+                }
+                else if (label === 'Daily P&L' && valueElement && changeElement) {
+                    const pnlValue = Math.floor((Math.random() - 0.5) * 50000);
+                    const pnlPercent = (pnlValue / 1234567 * 100).toFixed(2);
+                    
+                    const pnlColor = getPriceChangeColor(pnlValue);
+                    valueElement.className = `metric-value ${pnlColor}`;
+                    valueElement.textContent = `${pnlValue >= 0 ? '+' : ''}$${pnlValue.toLocaleString()}`;
+                    
+                    changeElement.className = `metric-change ${pnlColor}`;
+                    changeElement.textContent = `${pnlPercent >= 0 ? '+' : ''}${pnlPercent}%`;
+                }
+                else if (label === 'Position Value' && valueElement && changeElement) {
+                    const mockChange = (Math.random() * 4 - 2).toFixed(1);
+                    const changeColor = getPriceChangeColor(parseFloat(mockChange));
+                    changeElement.className = `metric-change ${changeColor}`;
+                    changeElement.textContent = `${mockChange >= 0 ? '+' : ''}${mockChange}%`;
+                }
+            });
+            
+            document.getElementById('portfolio-status').textContent = 'Portfolio values updated successfully!';
+            document.getElementById('portfolio-status').className = 'status success';
+            updateLastUpdateTime();
+        }
+        
+        function updateLastUpdateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit', 
+                second: '2-digit' 
+            });
+            document.getElementById('last-update').textContent = timeString;
+        }
+        
+        function startRealtimeUpdates() {
+            if (realtimeInterval) {
+                stopRealtimeUpdates();
+            }
+            
+            realtimeInterval = setInterval(() => {
+                updateWatchlistPrices();
+                updatePortfolioValues();
+            }, 3000); // Update every 3 seconds
+            
+            document.getElementById('realtime-status').textContent = 'Real-time updates running...';
+            document.getElementById('realtime-status').className = 'status success';
+        }
+        
+        function stopRealtimeUpdates() {
+            if (realtimeInterval) {
+                clearInterval(realtimeInterval);
+                realtimeInterval = null;
+            }
+            
+            document.getElementById('realtime-status').textContent = 'Real-time updates stopped';
+            document.getElementById('realtime-status').className = 'status';
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Dashboard test initialized');
+        });
+    </script>
+</body>
+</html>

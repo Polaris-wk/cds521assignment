@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Functionality Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #1a1a1a; color: #e0e0e0; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #333; border-radius: 5px; }
+        .test-result { margin: 10px 0; padding: 10px; border-radius: 3px; }
+        .pass { background: #2d5a2d; }
+        .fail { background: #5a2d2d; }
+        .price-up { color: #10b981 !important; }
+        .price-down { color: #ef4444 !important; }
+        body.china-scheme .price-up { color: #ef4444 !important; }
+        body.china-scheme .price-down { color: #10b981 !important; }
+    </style>
+</head>
+<body>
+    <h1>Investment Dashboard Functionality Test</h1>
+    
+    <div class="test-section">
+        <h2>Color Scheme Test</h2>
+        <div id="color-scheme-test">
+            <p>Price up (should be green for US, red for China): <span id="test-up" class="price-up">+$100</span></p>
+            <p>Price down (should be red for US, green for China): <span id="test-down" class="price-down">-$50</span></p>
+            <button onclick="toggleColorScheme()">Toggle Color Scheme</button>
+            <p>Current scheme: <span id="current-scheme">US</span></p>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Real-time Update Test</h2>
+        <div id="realtime-test">
+            <p>Watchlist item: <span id="watchlist-item">AAPL - $150.00 (+0.50%)</span></p>
+            <p>Portfolio value: <span id="portfolio-value">$1,234,567</span></p>
+            <p>Last update: <span id="last-update">Never</span></p>
+            <button onclick="startRealtimeTest()">Start Real-time Updates</button>
+            <button onclick="stopRealtimeTest()">Stop Updates</button>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Test Results</h2>
+        <div id="test-results"></div>
+    </div>
+
+    <script>
+        // Color scheme functionality
+        let currentScheme = 'us';
+        let realtimeInterval = null;
+        
+        function toggleColorScheme() {
+            currentScheme = currentScheme === 'us' ? 'china' : 'us';
+            document.body.classList.toggle('china-scheme', currentScheme === 'china');
+            document.getElementById('current-scheme').textContent = currentScheme.toUpperCase();
+            addTestResult('Color Scheme', `Switched to ${currentScheme.toUpperCase()} scheme`);
+        }
+        
+        function getPriceChangeColor(value) {
+            if (value > 0) return 'price-up';
+            if (value < 0) return 'price-down';
+            return 'price-neutral';
+        }
+        
+        function startRealtimeTest() {
+            if (realtimeInterval) clearInterval(realtimeInterval);
+            
+            let updateCount = 0;
+            realtimeInterval = setInterval(() => {
+                updateCount++;
+                
+                // Simulate watchlist price change
+                const basePrice = 150;
+                const change = (Math.random() - 0.5) * 2;
+                const newPrice = basePrice + change;
+                const changePercent = (change / basePrice * 100).toFixed(2);
+                const colorClass = getPriceChangeColor(change);
+                
+                const watchlistElement = document.getElementById('watchlist-item');
+                watchlistElement.textContent = `AAPL - $${newPrice.toFixed(2)} (${changePercent}%)`;
+                watchlistElement.className = colorClass;
+                
+                // Simulate portfolio value change
+                const basePortfolio = 1234567;
+                const portfolioChange = (Math.random() - 0.5) * 10000;
+                const newPortfolio = basePortfolio + portfolioChange;
+                const portfolioColor = getPriceChangeColor(portfolioChange);
+                
+                const portfolioElement = document.getElementById('portfolio-value');
+                portfolioElement.textContent = `$${newPortfolio.toLocaleString()}`;
+                portfolioElement.className = portfolioColor;
+                
+                // Update timestamp
+                document.getElementById('last-update').textContent = new Date().toLocaleTimeString();
+                
+                addTestResult('Real-time Update', `Update #${updateCount} completed`);
+            }, 2000);
+            
+            addTestResult('Real-time Test', 'Real-time updates started');
+        }
+        
+        function stopRealtimeTest() {
+            if (realtimeInterval) {
+                clearInterval(realtimeInterval);
+                realtimeInterval = null;
+                addTestResult('Real-time Test', 'Real-time updates stopped');
+            }
+        }
+        
+        function addTestResult(testName, message) {
+            const resultsDiv = document.getElementById('test-results');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = 'test-result pass';
+            resultDiv.innerHTML = `<strong>${testName}:</strong> ${message}`;
+            resultsDiv.insertBefore(resultDiv, resultsDiv.firstChild);
+            
+            // Keep only last 10 results
+            while (resultsDiv.children.length > 10) {
+                resultsDiv.removeChild(resultsDiv.lastChild);
+            }
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            addTestResult('Initialization', 'Test page loaded successfully');
+            addTestResult('Color Scheme', 'US scheme active (green up, red down)');
+        });
+    </script>
+</body>
+</html>
